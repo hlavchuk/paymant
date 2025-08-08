@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Оплата успішна — BusPay</title>
+  <link rel="icon" href="logo.svg">
+  <style>
+    :root { --bg:#0f1115; --card:#181b22; --ink:#e9eef5; --muted:#a9b2c3; --accent:#6ee7b7; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Arial, 'Noto Sans', sans-serif; background:var(--bg); color:var(--ink); display:flex; align-items:center; justify-content:center; min-height:100vh; }
+    .card { background:var(--card); border:1px solid #2a2f3a; border-radius:16px; padding:24px; width:min(560px, 92vw); text-align:center; }
+    h1 { margin:0 0 8px; }
+    p { margin:6px 0; color:var(--muted); }
+    .big { font-size:32px; font-weight:800; margin:8px 0 2px; }
+    .row { display:grid; grid-template-columns: 1fr 1fr; gap:8px; text-align:left; margin-top:10px; }
+    .row div { background:#0f131a; border:1px solid #2a2f3a; border-radius:10px; padding:10px 12px; }
+    .small { color:var(--muted); font-size:12px; margin-top:14px;}
+    a.button { display:inline-block; margin-top:14px; padding:12px 16px; border-radius:12px; background:var(--accent); color:#0b1210; font-weight:700; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>✅ Оплата успішна</h1>
+    <p>Квиток оформлено. Деталі нижче.</p>
+    <div class="row" id="details"></div>
+    <div class="small">Демо. Записи зберігаються у браузері та, за бажанням, у Google Sheets.</div>
+    <a href="index.html" class="button">Повернутися</a>
+  </div>
+
+<script>
+function formatMoneyUSD(n) { return new Intl.NumberFormat('en-US',{style:'currency', currency:'USD', maximumFractionDigits:0}).format(Number(n||0)); }
+function maskCard(num) {
+  const s = (num||'').replace(/\D/g,'');
+  const last4 = s.slice(-4);
+  return '**** **** **** ' + (last4 || 'XXXX');
+}
+const data = JSON.parse(localStorage.getItem('bus_demo_last') || 'null');
+const wrap = document.getElementById('details');
+if (data) {
+  wrap.innerHTML = `
+    <div><strong>Рейс</strong><br>${data.busNumber}</div>
+    <div><strong>Сума</strong><br>${formatMoneyUSD(data.price)}</div>
+    <div><strong>Маршрут</strong><br>${data.fromCity} → ${data.toCity}</div>
+    <div><strong>Дата поїздки</strong><br>${data.travelDate || '-'}</div>
+    <div><strong>Картка</strong><br>${maskCard(data.cardNumber)}</div>
+    <div><strong>Час операції</strong><br>${new Date(data.time).toLocaleString('uk-UA')}</div>
+  `;
+} else {
+  wrap.innerHTML = '<div style="grid-column:1/-1;">Немає даних про останню операцію.</div>';
+}
+</script>
+</body>
+</html>
